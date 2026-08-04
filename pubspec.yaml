@@ -1,0 +1,49 @@
+name: hypersend
+description: Aplikasi transfer file lokal lintas platform tanpa server, terinspirasi LocalSend.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.5.1
+
+  # Discovery perangkat di jaringan lokal (mDNS + UDP broadcast)
+  multicast_dns: ^0.3.2+6
+  network_info_plus: ^5.0.3
+
+  # Kriptografi untuk enkripsi end-to-end (X25519 + AES-GCM)
+  cryptography: ^2.7.0
+
+  # Akses file & folder lintas platform
+  file_picker: ^8.0.0+1
+  path_provider: ^2.1.3
+  permission_handler: ^11.3.1
+  photo_manager: ^3.2.1   # akses galeri (thumbnail) ala "pilih seperti galeri"
+
+  # Info perangkat & penyimpanan
+  device_info_plus: ^10.1.0
+  disk_space_plus: ^0.2.3  # untuk visual kapasitas penyimpanan
+
+  # QR untuk pairing antar perangkat
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.1.1
+
+  # Utilitas
+  uuid: ^4.4.0
+  crypto: ^3.0.3
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

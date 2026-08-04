@@ -1,0 +1,35 @@
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Platform build artifacts (baru muncul setelah `flutter create .`)
+android/.gradle/
+android/local.properties
+android/**/gradle-wrapper.jar
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+macos/Pods/
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment/secrets kalau nanti ada
+.env
+*.keystore
+*.jks

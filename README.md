@@ -48,14 +48,15 @@ lib/
       broadcast (`features/home/nearby_devices_provider.dart`)
 - [x] `main.dart` + `HomeScreen` — UI dasar yang sudah bisa dijalankan dan
       menampilkan perangkat lain yang terdeteksi secara real-time
+- [x] **Socket layer** (`wire_protocol.dart`, `transfer_socket_server.dart`,
+      `transfer_socket_client.dart`) — menyambungkan discovery, enkripsi, dan
+      transfer engine jadi alur kirim/terima file yang nyata lewat TCP,
+      lengkap dengan handshake dan pemberitahuan hasil verifikasi
 
 ## Roadmap berikutnya (disarankan urutan ini)
 
 0. ~~UI dasar (HomeScreen + daftar perangkat real-time)~~ ✅ selesai
-1. **Socket layer**: bungkus `TransferSender`/`TransferReceiver` di atas
-   `ServerSocket`/`Socket` TCP (satu koneksi per transfer), dengan handshake
-   awal: tukar `fileId`, `fileName`, `totalSize`, `fullFileSha256`, lalu
-   sender minta `nextChunkIndex` dari receiver sebelum mulai stream.
+1. ~~Socket layer (TCP + handshake + kirim/terima chunk)~~ ✅ selesai
 2. **Reconnect logic**: kalau socket putus di tengah transfer, sender/receiver
    masuk status `paused`, device discovery tetap jalan di background, begitu
    device yang sama muncul lagi → otomatis buka koneksi baru dan `prepare()`

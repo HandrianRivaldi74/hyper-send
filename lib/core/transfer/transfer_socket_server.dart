@@ -26,8 +26,12 @@ class TransferSocketServer {
   /// koneksinya ditolak.
   final Future<SecretKey?> Function(String peerDeviceId) sessionKeyResolver;
 
-  /// Ke mana file yang diterima harus disimpan.
-  final Future<File> Function(String fileName) destinationResolver;
+  /// Ke mana file yang diterima harus disimpan. Diberi tahu fileId JUGA
+  /// (bukan cuma nama file) supaya pemanggil bisa cek dulu apakah ini
+  /// lanjutan transfer yang sempat terputus (lihat
+  /// `DefaultSaveLocation.resolveDestinationForIncomingFile`).
+  final Future<File> Function(String fileId, String fileName)
+      destinationResolver;
 
   /// Callback progres, dipakai UI untuk menampilkan progress bar.
   final void Function(String fileId, int receivedChunks, int totalChunks)?
@@ -75,8 +79,10 @@ class TransferSocketServer {
           }
 
           fileId = json['fileId'] as String;
-          final destination =
-              await destinationResolver(json['fileName'] as String);
+          final destination = await destinationResolver(
+            fileId,
+            json['fileName'] as String,
+          );
 
           receiver = TransferReceiver(
             destination: destination,

@@ -56,20 +56,25 @@ lib/
       `qr_scanner_screen.dart`) — verifikasi identitas perangkat lawan secara
       fisik (bukan cuma percaya broadcast UDP begitu saja) sebelum transfer
       diizinkan; daftar trusted device tersimpan lokal permanen
+- [x] **Kirim file end-to-end** (`transfer_server_provider.dart`,
+      `send_jobs_provider.dart`, `send_progress_sheet.dart`,
+      `default_save_location.dart`) — tap perangkat trusted → pilih file →
+      terkirim beneran lewat socket layer, dengan progress bar real-time dan
+      tombol "Coba Lagi" kalau koneksi sempat putus (otomatis lanjut, bukan
+      dari 0, berkat manifest resume yang sudah dibuat)
 
 ## Roadmap berikutnya (disarankan urutan ini)
 
 0. ~~UI dasar (HomeScreen + daftar perangkat real-time)~~ ✅ selesai
 1. ~~Socket layer (TCP + handshake + kirim/terima chunk)~~ ✅ selesai
 2. ~~Pairing UI (QR code)~~ ✅ selesai
-3. **Hubungkan file picker → kirim file sungguhan**: ganti TODO di
-   `home_screen.dart` (device sudah trusted) agar membuka file picker lalu
-   memanggil `TransferSocketClient.send()` beneran — ini yang bikin app bisa
-   dites end-to-end kirim file pertama kali.
-4. **Reconnect logic**: kalau socket putus di tengah transfer, sender/receiver
-   masuk status `paused`, device discovery tetap jalan di background, begitu
-   device yang sama muncul lagi → otomatis buka koneksi baru dan `prepare()`
-   ulang (otomatis lanjut, tanpa aksi user).
+3. ~~Hubungkan file picker → kirim file sungguhan~~ ✅ selesai — app sudah
+   bisa dites kirim file pertama dari satu perangkat ke perangkat lain!
+4. **Reconnect otomatis**: saat ini tombol "Coba Lagi" masih manual di
+   `SendProgressSheet`. Berikutnya: `nearbyDevicesProvider` (yang sudah tahu
+   kapan sebuah device hilang & muncul lagi) dihubungkan ke `sendJobsProvider`
+   supaya job berstatus `connectionLost` otomatis di-retry begitu device yang
+   sama terdeteksi online lagi — tanpa user harus tap manual.
 5. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
    thumbnail dengan checkbox on/off (khusus galeri foto/video), dan
    `file_picker`/akses folder native untuk file & folder umum.

@@ -1,9 +1,16 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/discovery/device_model.dart';
 import '../pairing/pairing_screen.dart';
 import '../pairing/trusted_devices_provider.dart';
+import '../transfer/send_jobs_provider.dart';
+import '../transfer/send_progress_sheet.dart';
+import '../transfer/transfer_server_provider.dart';
 import 'nearby_devices_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -12,6 +19,11 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final devices = ref.watch(nearbyDevicesProvider);
+
+    // Nyalakan server penerima file di background begitu HomeScreen pertama
+    // kali dibuka. Cukup di-watch sekali di sini; providernya sendiri hidup
+    // selama app berjalan (bukan cuma selama HomeScreen di layar).
+    ref.watch(transferServerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -37,13 +49,6 @@ class HomeScreen extends ConsumerWidget {
               itemBuilder: (context, index) =>
                   _DeviceTile(device: devices[index]),
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          // TODO: buka file/folder picker, lalu tampilkan pilih perangkat tujuan
-        },
-        icon: const Icon(Icons.send_outlined),
-        label: const Text('Kirim File'),
-      ),
     );
   }
 }
@@ -109,15 +114,32 @@ class _DeviceTile extends ConsumerWidget {
                 label: Text('Terpasang'),
               )
             : const Chip(label: Text('Belum dipasangkan')),
-        onTap: () {
+        onTap: () async {
           if (!isTrusted) {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const PairingScreen()),
             );
-          } else {
-            // TODO: kalau sudah trusted, langsung buka file picker untuk
-            // kirim file ke device ini (disambungkan ke TransferSocketClient).
+            return;
           }
+
+          final picked = await FilePicker.platform.pickFiles();
+          if (picked == null || picked.files.single.path == null) return;
+          if (!context.mounted) return;
+
+          final file = File(picked.files.single.path!);
+          final jobId = DateTime.now().microsecondsSinceEpoch.toString();
+
+          // Mulai kirim di background (tidak di-await di sini) supaya bottom
+          // sheet progress-nya bisa langsung tampil dan update live.
+          unawaited(
+            ref.read(sendJobsProvider.notifier).startSend(
+                  file: file,
+                  target: device,
+                  retryJobId: jobId,
+                ),
+          );
+
+          showSendProgressSheet(context, jobId);
         },
       ),
     );

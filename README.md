@@ -52,33 +52,39 @@ lib/
       `transfer_socket_client.dart`) — menyambungkan discovery, enkripsi, dan
       transfer engine jadi alur kirim/terima file yang nyata lewat TCP,
       lengkap dengan handshake dan pemberitahuan hasil verifikasi
+- [x] **Pairing via QR** (`trusted_devices_provider.dart`, `pairing_screen.dart`,
+      `qr_scanner_screen.dart`) — verifikasi identitas perangkat lawan secara
+      fisik (bukan cuma percaya broadcast UDP begitu saja) sebelum transfer
+      diizinkan; daftar trusted device tersimpan lokal permanen
 
 ## Roadmap berikutnya (disarankan urutan ini)
 
 0. ~~UI dasar (HomeScreen + daftar perangkat real-time)~~ ✅ selesai
 1. ~~Socket layer (TCP + handshake + kirim/terima chunk)~~ ✅ selesai
-2. **Reconnect logic**: kalau socket putus di tengah transfer, sender/receiver
+2. ~~Pairing UI (QR code)~~ ✅ selesai
+3. **Hubungkan file picker → kirim file sungguhan**: ganti TODO di
+   `home_screen.dart` (device sudah trusted) agar membuka file picker lalu
+   memanggil `TransferSocketClient.send()` beneran — ini yang bikin app bisa
+   dites end-to-end kirim file pertama kali.
+4. **Reconnect logic**: kalau socket putus di tengah transfer, sender/receiver
    masuk status `paused`, device discovery tetap jalan di background, begitu
    device yang sama muncul lagi → otomatis buka koneksi baru dan `prepare()`
    ulang (otomatis lanjut, tanpa aksi user).
-3. **Pairing UI**: layar tampilkan QR berisi `id + publicKey`, layar lain bisa
-   scan QR itu (pakai `mobile_scanner`) sebagai cara verifikasi identitas
-   device lawan sebelum sesi enkripsi dibuat.
-4. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
+5. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
    thumbnail dengan checkbox on/off (khusus galeri foto/video), dan
    `file_picker`/akses folder native untuk file & folder umum.
-5. **Storage abstraction per platform**:
+6. **Storage abstraction per platform**:
    - Desktop (Windows/macOS/Linux): akses filesystem relatif bebas.
    - Android: `MediaStore`/`Storage Access Framework` untuk folder di luar
      folder app sendiri.
    - iOS: sandbox ketat — realistanya lewat `UIDocumentPickerViewController`
      (folder pilihan user) atau Files app integration, BUKAN akses filesystem
      penuh seperti Android.
-6. **UI transfer**: antrian multi-file, progress per file, tombol jeda/lanjut
+7. **UI transfer**: antrian multi-file, progress per file, tombol jeda/lanjut
    manual, status "menunggu koneksi ulang".
-7. **Visualisasi kapasitas penyimpanan** (opsional): pakai `disk_space_plus`
+8. **Visualisasi kapasitas penyimpanan** (opsional): pakai `disk_space_plus`
    untuk data mentah, render sebagai donut/bar chart per drive/folder.
-8. **Mode "copy" vs "move"**: setelah `finalizeAndVerify()` sukses di sisi
+9. **Mode "copy" vs "move"**: setelah `finalizeAndVerify()` sukses di sisi
    penerima DAN sender dapat konfirmasi ack, baru file sumber dihapus kalau
    mode yang dipilih "pindah".
 

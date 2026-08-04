@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/discovery/device_model.dart';
+import '../pairing/pairing_screen.dart';
+import '../pairing/trusted_devices_provider.dart';
 import 'nearby_devices_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -16,9 +18,12 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('Perangkat di Jaringan Ini'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(Icons.qr_code_outlined),
+            tooltip: 'Pasangkan Perangkat',
             onPressed: () {
-              // TODO: navigasi ke SettingsScreen (ganti nama perangkat, dll.)
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PairingScreen()),
+              );
             },
           ),
         ],
@@ -69,7 +74,7 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-class _DeviceTile extends StatelessWidget {
+class _DeviceTile extends ConsumerWidget {
   final DiscoveredDevice device;
 
   const _DeviceTile({required this.device});
@@ -89,15 +94,30 @@ class _DeviceTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final trustedDevices = ref.watch(trustedDevicesProvider);
+    final isTrusted = trustedDevices.containsKey(device.id);
+
     return Card(
       child: ListTile(
         leading: CircleAvatar(child: Icon(_platformIcon)),
         title: Text(device.name),
         subtitle: Text('${device.ip} · ${device.platform}'),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: isTrusted
+            ? const Chip(
+                avatar: Icon(Icons.verified_user_outlined, size: 16),
+                label: Text('Terpasang'),
+              )
+            : const Chip(label: Text('Belum dipasangkan')),
         onTap: () {
-          // TODO: mulai alur pairing (tampilkan/scan QR) dengan device ini
+          if (!isTrusted) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PairingScreen()),
+            );
+          } else {
+            // TODO: kalau sudah trusted, langsung buka file picker untuk
+            // kirim file ke device ini (disambungkan ke TransferSocketClient).
+          }
         },
       ),
     );

@@ -113,9 +113,30 @@ lib/
 ## Cara lanjut development
 
 ```bash
+git clone https://github.com/HandrianRivaldi74/hyper-send.git
+cd hyper-send
+
+# WAJIB sekali di awal: generate folder platform (android/, ios/, windows/, dst)
+# yang belum ada di repo ini — aman, tidak menimpa kode di lib/.
+flutter create .
+
 flutter pub get
 flutter run -d windows   # atau macos / linux / chrome / <device-id android/ios>
 ```
 
-(Belum dijalankan/di-build di lingkungan ini karena sandbox tidak punya
-Flutter SDK & akses ke pub.dev — silakan jalankan di mesin dev lokal Anda.)
+Untuk coba fitur discovery/pairing/kirim file, jalankan di **dua perangkat**
+sekaligus yang terhubung ke WiFi yang sama.
+
+Kalau nanti dicoba di Android, tambahkan izin berikut di
+`android/app/src/main/AndroidManifest.xml` (di dalam tag `<manifest>`,
+sebelum `<application>`):
+```xml
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+<uses-permission android:name="android.permission.CAMERA"/> <!-- untuk scan QR -->
+```
+
+(Belum dijalankan/di-build di lingkungan pengembangan ini karena sandbox
+tidak punya Flutter SDK & akses ke pub.dev — silakan jalankan di mesin dev
+lokal Anda mengikuti langkah di atas.)

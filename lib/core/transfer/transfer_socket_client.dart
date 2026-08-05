@@ -16,10 +16,12 @@ enum SendResult { success, failedVerification, connectionLost }
 /// bilang chunk mana yang harus mulai dikirim, bukan selalu dari 0).
 class TransferSocketClient {
   final String selfDeviceId;
+  final String selfDeviceName;
   final EncryptionService encryption;
 
   TransferSocketClient({
     required this.selfDeviceId,
+    required this.selfDeviceName,
     required this.encryption,
   });
 
@@ -63,6 +65,7 @@ class TransferSocketClient {
       // 1. Handshake: beri tahu receiver file apa yang mau dikirim.
       socket.add(encodeJsonFrame(FrameType.hello, {
         'senderId': selfDeviceId,
+        'senderName': selfDeviceName,
         'fileId': fileId,
         'fileName': fileName,
         'totalSize': totalSize,

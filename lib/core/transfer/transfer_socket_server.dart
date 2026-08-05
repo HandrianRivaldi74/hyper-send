@@ -33,9 +33,23 @@ class TransferSocketServer {
   final Future<File> Function(String fileId, String fileName)
       destinationResolver;
 
-  /// Callback progres, dipakai UI untuk menampilkan progress bar.
-  final void Function(String fileId, int receivedChunks, int totalChunks)?
-      onProgress;
+  /// Dipanggil SEKALI di awal tiap transfer masuk (setelah handshake
+  /// berhasil) — inilah titik UI tahu "ada file baru masuk", termasuk kalau
+  /// [alreadyReceivedChunks] > 0 artinya ini lanjutan transfer yang sempat
+  /// terputus sebelumnya.
+  final void Function(
+    String fileId,
+    String fileName,
+    String senderName,
+    int totalChunks,
+    int alreadyReceivedChunks,
+  )? onTransferStart;
+
+  /// Dipanggil tiap satu chunk berhasil diterima & ditulis ke disk.
+  final void Function(String fileId, int receivedChunks)? onProgress;
+
+  /// Dipanggil sekali di akhir: [success] hasil verifikasi checksum penuh.
+  final void Function(String fileId, bool success)? onTransferComplete;
 
   ServerSocket? _serverSocket;
 
@@ -44,7 +58,9 @@ class TransferSocketServer {
     required this.encryption,
     required this.sessionKeyResolver,
     required this.destinationResolver,
+    this.onTransferStart,
     this.onProgress,
+    this.onTransferComplete,
   });
 
   Future<void> start() async {
@@ -71,6 +87,7 @@ class TransferSocketServer {
         case FrameType.hello:
           final json = decodeJsonPayload(frame.payload);
           final peerDeviceId = json['senderId'] as String;
+          final senderName = json['senderName'] as String? ?? 'Perangkat lain';
           sessionKey = await sessionKeyResolver(peerDeviceId);
 
           if (sessionKey == null) {
@@ -79,10 +96,9 @@ class TransferSocketServer {
           }
 
           fileId = json['fileId'] as String;
-          final destination = await destinationResolver(
-            fileId,
-            json['fileName'] as String,
-          );
+          final fileName = json['fileName'] as String;
+          final destination =
+              await destinationResolver(fileId, fileName);
 
           receiver = TransferReceiver(
             destination: destination,
@@ -92,13 +108,21 @@ class TransferSocketServer {
 
           final nextChunkIndex = await receiver.prepare(
             fileId: fileId,
-            fileName: json['fileName'] as String,
+            fileName: fileName,
             totalSize: json['totalSize'] as int,
             fullFileSha256: json['fullFileSha256'] as String,
           );
 
           totalChunks = ((json['totalSize'] as int) / (1024 * 1024)).ceil();
           receivedCount = nextChunkIndex; // sudah pernah terima segini sebelumnya
+
+          onTransferStart?.call(
+            fileId,
+            fileName,
+            senderName,
+            totalChunks == 0 ? 1 : totalChunks,
+            receivedCount,
+          );
 
           socket.add(encodeJsonFrame(FrameType.helloAck, {
             'nextChunkIndex': nextChunkIndex,
@@ -122,7 +146,7 @@ class TransferSocketServer {
             ),
           );
           receivedCount++;
-          onProgress?.call(fileId, receivedCount, totalChunks);
+          onProgress?.call(fileId, receivedCount);
           break;
 
         case FrameType.done:
@@ -132,6 +156,7 @@ class TransferSocketServer {
             'success': isValid,
           }));
           await socket.flush();
+          onTransferComplete?.call(fileId, isValid);
           socket.destroy();
           return;
       }

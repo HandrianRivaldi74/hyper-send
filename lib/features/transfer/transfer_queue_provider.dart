@@ -106,6 +106,7 @@ class TransferQueueNotifier extends StateNotifier<List<String>> {
     final sessionKey = await encryption.deriveSessionKey(peerPublicKey);
     final client = TransferSocketClient(
       selfDeviceId: self.id,
+      selfDeviceName: self.name,
       encryption: encryption,
     );
 

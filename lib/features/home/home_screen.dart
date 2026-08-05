@@ -8,6 +8,7 @@ import '../../core/discovery/device_model.dart';
 import '../pairing/pairing_screen.dart';
 import '../pairing/trusted_devices_provider.dart';
 import '../settings/settings_screen.dart';
+import '../transfer/receive_queue_provider.dart';
 import '../transfer/transfer_queue_provider.dart';
 import '../transfer/transfer_queue_screen.dart';
 import '../transfer/transfer_server_provider.dart';
@@ -19,7 +20,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final devices = ref.watch(nearbyDevicesProvider);
-    final queueLength = ref.watch(transferQueueProvider).length;
+    final queueLength =
+        ref.watch(transferQueueProvider).length + ref.watch(receiveQueueProvider).length;
 
     // Nyalakan server penerima file di background begitu HomeScreen pertama
     // kali dibuka. Cukup di-watch sekali di sini; providernya sendiri hidup

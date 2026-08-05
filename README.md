@@ -70,6 +70,11 @@ lib/
       perangkat tujuan terdeteksi online lagi (maks. 5x percobaan/file); OFF =
       user tekan "Coba Lagi" manual per file di layar antrian. Juga ada ganti
       nama perangkat di sini.
+- [x] **Progress file yang DITERIMA** (`receive_job.dart`, `receive_queue_provider.dart`) —
+      layar Antrian Transfer sekarang dua tab: "Terkirim" & "Diterima", isi
+      tab Diterima terisi otomatis lewat 3 callback baru di
+      `TransferSocketServer` (`onTransferStart`/`onProgress`/`onTransferComplete`),
+      pakai pola `ValueNotifier` per-file yang sama seperti sisi kirim
 
 ## Roadmap berikutnya (disarankan urutan ini)
 
@@ -79,26 +84,22 @@ lib/
 3. ~~Hubungkan file picker → kirim file sungguhan~~ ✅ selesai
 4. ~~Reconnect otomatis (opsional, bisa dimatikan dari Pengaturan)~~ ✅ selesai
 5. ~~Kirim banyak/ribuan file sekaligus lewat antrian~~ ✅ selesai
-6. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
+6. ~~Progress untuk file yang diterima (bukan cuma dikirim)~~ ✅ selesai
+7. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
    thumbnail dengan checkbox on/off (khusus galeri foto/video), dan
    `file_picker`/akses folder native untuk file & folder umum.
-7. **Storage abstraction per platform**:
+8. **Storage abstraction per platform**:
    - Desktop (Windows/macOS/Linux): akses filesystem relatif bebas.
    - Android: `MediaStore`/`Storage Access Framework` untuk folder di luar
      folder app sendiri.
    - iOS: sandbox ketat — realistanya lewat `UIDocumentPickerViewController`
      (folder pilihan user) atau Files app integration, BUKAN akses filesystem
      penuh seperti Android.
-8. **Visualisasi kapasitas penyimpanan** (opsional): pakai `disk_space_plus`
+9. **Visualisasi kapasitas penyimpanan** (opsional): pakai `disk_space_plus`
    untuk data mentah, render sebagai donut/bar chart per drive/folder.
-9. **Mode "copy" vs "move"**: setelah `finalizeAndVerify()` sukses di sisi
-   penerima DAN sender dapat konfirmasi ack, baru file sumber dihapus kalau
-   mode yang dipilih "pindah".
-10. **Terima file secara batch juga**: saat ini `TransferSocketServer` sudah
-    bisa terima banyak file (satu koneksi per file, berurutan), tapi progress
-    file yang MASUK belum ditampilkan di UI (lihat komentar TODO di
-    `transfer_server_provider.dart`) — tinggal disambungkan ke pola
-    `SendJobController` yang sama seperti sisi kirim.
+10. **Mode "copy" vs "move"**: setelah `finalizeAndVerify()` sukses di sisi
+    penerima DAN sender dapat konfirmasi ack, baru file sumber dihapus kalau
+    mode yang dipilih "pindah".
 
 ## Catatan penting per platform
 

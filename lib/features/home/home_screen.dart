@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -8,8 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/discovery/device_model.dart';
 import '../pairing/pairing_screen.dart';
 import '../pairing/trusted_devices_provider.dart';
-import '../transfer/send_jobs_provider.dart';
-import '../transfer/send_progress_sheet.dart';
+import '../settings/settings_screen.dart';
+import '../transfer/transfer_queue_provider.dart';
+import '../transfer/transfer_queue_screen.dart';
 import '../transfer/transfer_server_provider.dart';
 import 'nearby_devices_provider.dart';
 
@@ -19,6 +19,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final devices = ref.watch(nearbyDevicesProvider);
+    final queueLength = ref.watch(transferQueueProvider).length;
 
     // Nyalakan server penerima file di background begitu HomeScreen pertama
     // kali dibuka. Cukup di-watch sekali di sini; providernya sendiri hidup
@@ -30,11 +31,33 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('Perangkat di Jaringan Ini'),
         actions: [
           IconButton(
+            icon: Badge(
+              isLabelVisible: queueLength > 0,
+              label: Text('$queueLength'),
+              child: const Icon(Icons.swap_vert_outlined),
+            ),
+            tooltip: 'Antrian Transfer',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const TransferQueueScreen()),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.qr_code_outlined),
             tooltip: 'Pasangkan Perangkat',
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const PairingScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Pengaturan',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
               );
             },
           ),
@@ -122,24 +145,28 @@ class _DeviceTile extends ConsumerWidget {
             return;
           }
 
-          final picked = await FilePicker.platform.pickFiles();
-          if (picked == null || picked.files.single.path == null) return;
+          // allowMultiple: true -> user bisa pilih satu, beberapa, atau
+          // ribuan file sekaligus (mis. select-all di folder foto).
+          final picked = await FilePicker.platform.pickFiles(
+            allowMultiple: true,
+          );
+          if (picked == null || picked.files.isEmpty) return;
           if (!context.mounted) return;
 
-          final file = File(picked.files.single.path!);
-          final jobId = DateTime.now().microsecondsSinceEpoch.toString();
+          final files = picked.files
+              .where((f) => f.path != null)
+              .map((f) => File(f.path!))
+              .toList();
 
-          // Mulai kirim di background (tidak di-await di sini) supaya bottom
-          // sheet progress-nya bisa langsung tampil dan update live.
-          unawaited(
-            ref.read(sendJobsProvider.notifier).startSend(
-                  file: file,
-                  target: device,
-                  retryJobId: jobId,
-                ),
+          await ref.read(transferQueueProvider.notifier).enqueueFiles(
+                files: files,
+                target: device,
+              );
+
+          if (!context.mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const TransferQueueScreen()),
           );
-
-          showSendProgressSheet(context, jobId);
         },
       ),
     );

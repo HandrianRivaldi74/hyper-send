@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 
-import '../core/discovery/device_discovery_service.dart';
-import '../core/discovery/device_model.dart';
-import 'self_identity_provider.dart' as identity;
+import '../../core/discovery/device_discovery_service.dart';
+import '../../core/discovery/device_model.dart';
+import '../../core/identity/self_identity_provider.dart' as identity;
 
 /// Menjaga daftar perangkat yang saat ini terlihat di jaringan lokal.
 /// Perangkat otomatis hilang dari daftar kalau tidak mengirim "announce"

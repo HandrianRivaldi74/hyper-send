@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../core/crypto/encryption_service.dart';
-import '../core/discovery/device_model.dart';
+import '../crypto/encryption_service.dart';
+import '../discovery/device_model.dart';
 
 /// Menyimpan identitas perangkat ini secara lokal (bukan di server mana pun):
 /// UUID unik, nama yang bisa diganti user, dan kunci publik X25519 permanen.
@@ -71,21 +71,22 @@ final selfIdentityProvider = FutureProvider<SelfIdentity>((ref) async {
   );
 });
 
-/// Notifier terpisah agar UI bisa mengganti nama perangkat kapan saja
-/// (mis. dari layar pengaturan) dan langsung tersimpan lokal.
-class DeviceNameController extends StateNotifier<String> {
-  DeviceNameController(String initial) : super(initial);
+/// Controller sederhana untuk mengganti nama perangkat: simpan ke local
+/// storage, lalu invalidate [selfIdentityProvider] supaya seluruh UI yang
+/// menampilkan nama perangkat otomatis ter-refresh dengan nilai baru.
+class SelfIdentityController {
+  final Ref ref;
+  SelfIdentityController(this.ref);
 
   Future<void> updateName(String newName) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('device_name', newName);
-    state = newName;
+    ref.invalidate(selfIdentityProvider);
   }
 }
 
-final deviceNameProvider =
-    StateNotifierProvider<DeviceNameController, String>((ref) {
-  throw UnimplementedError('Override setelah selfIdentityProvider dimuat');
+final selfIdentityControllerProvider = Provider<SelfIdentityController>((ref) {
+  return SelfIdentityController(ref);
 });
 
 String _defaultDeviceName() {

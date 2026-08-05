@@ -57,41 +57,48 @@ lib/
       fisik (bukan cuma percaya broadcast UDP begitu saja) sebelum transfer
       diizinkan; daftar trusted device tersimpan lokal permanen
 - [x] **Kirim file end-to-end** (`transfer_server_provider.dart`,
-      `send_jobs_provider.dart`, `send_progress_sheet.dart`,
-      `default_save_location.dart`) — tap perangkat trusted → pilih file →
-      terkirim beneran lewat socket layer, dengan progress bar real-time dan
-      tombol "Coba Lagi" kalau koneksi sempat putus (otomatis lanjut, bukan
-      dari 0, berkat manifest resume yang sudah dibuat)
+      `default_save_location.dart`) — file benar-benar terkirim lewat socket
+      layer dengan checksum diverifikasi di sisi penerima
+- [x] **Antrian transfer multi-file** (`send_job.dart`, `transfer_queue_provider.dart`,
+      `transfer_queue_screen.dart`) — bisa pilih dan kirim banyak file
+      sekaligus (dirancang aman sampai ribuan file): worker sekuensial + 1
+      koneksi TCP pada satu waktu (tidak membanjiri jaringan), progress per
+      file diisolasi lewat `ValueNotifier` sendiri-sendiri supaya
+      `ListView.builder` tetap ringan walau antrian panjang
+- [x] **Auto-retry & Pengaturan** (`settings_provider.dart`, `settings_screen.dart`) —
+      toggle ON/OFF: ON = transfer yang putus otomatis dilanjutkan begitu
+      perangkat tujuan terdeteksi online lagi (maks. 5x percobaan/file); OFF =
+      user tekan "Coba Lagi" manual per file di layar antrian. Juga ada ganti
+      nama perangkat di sini.
 
 ## Roadmap berikutnya (disarankan urutan ini)
 
 0. ~~UI dasar (HomeScreen + daftar perangkat real-time)~~ ✅ selesai
 1. ~~Socket layer (TCP + handshake + kirim/terima chunk)~~ ✅ selesai
 2. ~~Pairing UI (QR code)~~ ✅ selesai
-3. ~~Hubungkan file picker → kirim file sungguhan~~ ✅ selesai — app sudah
-   bisa dites kirim file pertama dari satu perangkat ke perangkat lain!
-4. **Reconnect otomatis**: saat ini tombol "Coba Lagi" masih manual di
-   `SendProgressSheet`. Berikutnya: `nearbyDevicesProvider` (yang sudah tahu
-   kapan sebuah device hilang & muncul lagi) dihubungkan ke `sendJobsProvider`
-   supaya job berstatus `connectionLost` otomatis di-retry begitu device yang
-   sama terdeteksi online lagi — tanpa user harus tap manual.
-5. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
+3. ~~Hubungkan file picker → kirim file sungguhan~~ ✅ selesai
+4. ~~Reconnect otomatis (opsional, bisa dimatikan dari Pengaturan)~~ ✅ selesai
+5. ~~Kirim banyak/ribuan file sekaligus lewat antrian~~ ✅ selesai
+6. **File/folder picker ala galeri**: pakai `photo_manager` untuk grid
    thumbnail dengan checkbox on/off (khusus galeri foto/video), dan
    `file_picker`/akses folder native untuk file & folder umum.
-6. **Storage abstraction per platform**:
+7. **Storage abstraction per platform**:
    - Desktop (Windows/macOS/Linux): akses filesystem relatif bebas.
    - Android: `MediaStore`/`Storage Access Framework` untuk folder di luar
      folder app sendiri.
    - iOS: sandbox ketat — realistanya lewat `UIDocumentPickerViewController`
      (folder pilihan user) atau Files app integration, BUKAN akses filesystem
      penuh seperti Android.
-7. **UI transfer**: antrian multi-file, progress per file, tombol jeda/lanjut
-   manual, status "menunggu koneksi ulang".
 8. **Visualisasi kapasitas penyimpanan** (opsional): pakai `disk_space_plus`
    untuk data mentah, render sebagai donut/bar chart per drive/folder.
 9. **Mode "copy" vs "move"**: setelah `finalizeAndVerify()` sukses di sisi
    penerima DAN sender dapat konfirmasi ack, baru file sumber dihapus kalau
    mode yang dipilih "pindah".
+10. **Terima file secara batch juga**: saat ini `TransferSocketServer` sudah
+    bisa terima banyak file (satu koneksi per file, berurutan), tapi progress
+    file yang MASUK belum ditampilkan di UI (lihat komentar TODO di
+    `transfer_server_provider.dart`) — tinggal disambungkan ke pola
+    `SendJobController` yang sama seperti sisi kirim.
 
 ## Catatan penting per platform
 

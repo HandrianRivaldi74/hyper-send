@@ -75,6 +75,11 @@ lib/
       tab Diterima terisi otomatis lewat 3 callback baru di
       `TransferSocketServer` (`onTransferStart`/`onProgress`/`onTransferComplete`),
       pakai pola `ValueNotifier` per-file yang sama seperti sisi kirim
+- [x] **Window desktop otomatis center** (`main.dart`, pakai package
+      `window_manager`) — ukuran default 420x720 (proporsi mirip HP, muat
+      pas untuk daftar perangkat & antrian), otomatis di tengah layar saat
+      pertama dibuka. Hanya aktif di Windows/macOS/Linux — di
+      Android/iOS window selalu full-screen sendiri jadi tidak perlu.
 
 ## Roadmap berikutnya (disarankan urutan ini)
 

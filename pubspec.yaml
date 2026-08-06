@@ -39,6 +39,7 @@ dependencies:
   uuid: ^4.4.0
   crypto: ^3.0.3
   shared_preferences: ^2.2.3
+  window_manager: ^0.4.3 # atur ukuran & posisi window (desktop only)
 
 dev_dependencies:
   flutter_test:

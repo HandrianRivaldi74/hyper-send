@@ -31,9 +31,10 @@ class PairingScreen extends ConsumerWidget {
             'pubKey': self.publicKeyBase64,
           });
 
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   'Minta perangkat lain memindai kode ini',

@@ -116,7 +116,7 @@ class TransferQueueNotifier extends StateNotifier<List<String>> {
       sourceFile: job.file,
       fileId: job.jobId,
       sessionKey: sessionKey,
-      onProgress: controller.updateSentChunks,
+      onProgress: (sent, total) => controller.updateSentChunks(sent),
     );
 
     final finalStatus = switch (result) {
